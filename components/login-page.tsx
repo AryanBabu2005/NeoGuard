@@ -57,13 +57,12 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       const userCredential = await signInWithEmailAndPassword(auth, email, password)
       const user = userCredential.user
       
-      // Fetch user profile from Firestore to validate role
       const userDocRef = doc(db, 'users', user.uid)
       const userDoc = await getDoc(userDocRef)
       
       if (!userDoc.exists()) {
         await auth.signOut()
-        setError("User profile not found. Please contact administrator.")
+        setError("User profile not found. Please contact Aryan Babu.")
         toast.error("Login Failed", {
           description: "User profile not found in the system."
         })
@@ -74,7 +73,6 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       const userData = userDoc.data()
       const assignedRole = userData.role
       
-      // Validate that selected role matches assigned role
       if (assignedRole !== position) {
         await auth.signOut()
         const roleNames: { [key: string]: string } = {
@@ -98,8 +96,6 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       onLogin({ email, password, position })
     } catch (err: any) {
       console.error("Login error:", err)
-      
-      // Handle different Firebase error codes
       const errorMessage = 
         err.code === "auth/invalid-credential" ? "Invalid email or password" :
         err.code === "auth/user-not-found" ? "User not found" :
@@ -119,7 +115,6 @@ export function LoginPage({ onLogin }: LoginPageProps) {
 
   const handleGoogleLogin = async () => {
     setError("")
-    
     if (!position) {
       setError("Please select your role before signing in with Google")
       toast.error("Role Required", {
@@ -128,20 +123,24 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       return
     }
     
-    setGoogleLoading(true)
+    if (!googleProvider) {
+      setError("Google provider is not configured")
+      toast.error("Configuration Error", {
+        description: "Google sign-in is not properly configured"
+      })
+      return
+    }
     
+    setGoogleLoading(true)
     try {
       const result = await signInWithPopup(auth, googleProvider)
-      const credential = GoogleAuthProvider.credentialFromResult(result)
       const user = result.user
-      
-      // Fetch user profile from Firestore to validate role
       const userDocRef = doc(db, 'users', user.uid)
       const userDoc = await getDoc(userDocRef)
       
       if (!userDoc.exists()) {
         await auth.signOut()
-        setError("User profile not found. Please contact administrator.")
+        setError("User profile not found. Please contact Aryan Babu.")
         toast.error("Login Failed", {
           description: "User profile not found in the system."
         })
@@ -152,7 +151,6 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       const userData = userDoc.data()
       const assignedRole = userData.role
       
-      // Validate that selected role matches assigned role
       if (assignedRole !== position) {
         await auth.signOut()
         const roleNames: { [key: string]: string } = {
@@ -180,13 +178,7 @@ export function LoginPage({ onLogin }: LoginPageProps) {
       })
     } catch (err: any) {
       console.error("Google login error:", err)
-      
-      const errorMessage = 
-        err.code === "auth/popup-closed-by-user" ? "Sign-in popup was closed" :
-        err.code === "auth/cancelled-popup-request" ? "Sign-in cancelled" :
-        err.code === "auth/popup-blocked" ? "Sign-in popup was blocked. Please allow popups" :
-        "Google sign-in failed. Please try again"
-      
+      const errorMessage = "Google sign-in failed. Please try again"
       setError(errorMessage)
       toast.error("Google Sign-in Failed", {
         description: errorMessage
@@ -204,8 +196,8 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           <div className="flex justify-center mb-6">
             <div className="relative w-30 h-30 md:w-36 md:h-36">
               <Image
-                src="/new_logo.jpeg"
-                alt="Septoctor Logo"
+                src="/new_logo.png"
+                alt="NeoGuard AI Logo"
                 width={144}
                 height={144}
                 className="w-full h-full object-contain"
@@ -217,16 +209,15 @@ export function LoginPage({ onLogin }: LoginPageProps) {
           {/* Title */}
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-teal-600 mb-2">
-              Septoctor
+              NeoGuard AI
             </h1>
             <p className="text-sm text-gray-600">
-              Clinical Decision & Support System
+              AI-Driven Neonatal Sepsis Detection
             </p>
           </div>
 
           {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-5">
-            {/* Email/ID Field */}
             <div className="space-y-2">
               <Label htmlFor="email" className="text-sm font-medium text-gray-700">
                 ID / Email
@@ -241,7 +232,6 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               />
             </div>
 
-            {/* Password Field */}
             <div className="space-y-2">
               <Label htmlFor="password" className="text-sm font-medium text-gray-700">
                 Password
@@ -256,7 +246,6 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               />
             </div>
 
-            {/* Position Field */}
             <div className="space-y-2">
               <Label htmlFor="position" className="text-sm font-medium text-gray-700">
                 User Role <span className="text-red-500">*</span>
@@ -272,23 +261,18 @@ export function LoginPage({ onLogin }: LoginPageProps) {
                   <SelectItem value="CLINICIAN">Doctor/Clinician</SelectItem>
                 </SelectContent>
               </Select>
-              <p className="text-xs text-gray-500">
-                ⚠️ Select the role assigned to your account
-              </p>
             </div>
 
-            {/* Error Message */}
             {error && (
               <div className="text-sm text-red-500 text-center">
                 {error}
               </div>
             )}
 
-            {/* Login Button */}
             <Button
               type="submit"
               disabled={loading}
-              className="w-full h-12 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-medium text-base shadow-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full h-12 bg-gradient-to-r from-cyan-600 to-teal-600 hover:from-cyan-700 hover:to-teal-700 text-white font-medium text-base shadow-lg transition-all duration-200"
             >
               {loading ? (
                 <>
@@ -300,7 +284,6 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               )}
             </Button>
 
-            {/* Divider */}
             <div className="relative my-6">
               <div className="absolute inset-0 flex items-center">
                 <span className="w-full border-t border-gray-200" />
@@ -312,13 +295,12 @@ export function LoginPage({ onLogin }: LoginPageProps) {
               </div>
             </div>
 
-            {/* Google Login Button */}
             <Button
               type="button"
               variant="outline"
               onClick={handleGoogleLogin}
               disabled={googleLoading}
-              className="w-full h-12 border-2 border-gray-200 hover:bg-gray-50 font-medium text-base transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-full h-12 border-2 border-gray-200 hover:bg-gray-50 font-medium text-base transition-all duration-200"
             >
               {googleLoading ? (
                 <>
@@ -334,44 +316,15 @@ export function LoginPage({ onLogin }: LoginPageProps) {
             </Button>
           </form>
 
-          {/* Demo Credentials for Judges */}
-          <div className="mt-8 p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg border-2 border-amber-200">
-            <h3 className="text-sm font-bold text-amber-900 mb-3 text-center">
-              🔑 Demo Credentials (For Judges)
-            </h3>
-            <div className="space-y-2 text-xs">
-              <div className="p-2 bg-white rounded border border-amber-100">
-                <p className="font-semibold text-gray-700">National Admin</p>
-                <p className="text-gray-600">Email: <span className="font-mono">er.ritsun@gmail.com</span></p>
-                <p className="text-gray-600">Password: <span className="font-mono">Ritin@123</span></p>
-              </div>
-              <div className="p-2 bg-white rounded border border-amber-100">
-                <p className="font-semibold text-gray-700">State Admin </p>
-                <p className="text-gray-600">Email: <span className="font-mono">silswalalokssgk@gmail.com</span></p>
-                <p className="text-gray-600">Password: <span className="font-mono">ssgk4624</span></p>
-              </div>
-              <div className="p-2 bg-white rounded border border-amber-100">
-                <p className="font-semibold text-gray-700">Hospital Admin</p>
-                <p className="text-gray-600">Email: <span className="font-mono">sundriyalritin9757@gmail.com</span></p>
-                <p className="text-gray-600">Password: <span className="font-mono">Nitir@4</span></p>
-              </div>
-              <div className="p-2 bg-white rounded border border-amber-100">
-                <p className="font-semibold text-gray-700">Doctor/Clinician</p>
-                <p className="text-gray-600">Email: <span className="font-mono">neverhaveieverhatedmylif@gmail.com</span></p>
-                <p className="text-gray-600">Password: <span className="font-mono">Mech505</span></p>
-              </div>
-            </div>
-          </div>
-
           {/* Footer */}
           <div className="mt-6 text-center text-sm text-gray-600">
             <p>
               Don&apos;t have an account?{" "}
               <a
-                href="mailto:admin@yourhospital.com"
+                href="mailto:aryanbabu@example.com"
                 className="text-cyan-600 hover:text-cyan-700 font-medium underline"
               >
-                Contact Administrator
+                Contact Aryan Babu
               </a>
             </p>
           </div>

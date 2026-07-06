@@ -27,6 +27,7 @@ export interface AssessmentData {
   meconium_stained_liquor?: string;
   cotwin_iud?: string;
 
+  gestational_age_weeks?: number;
   gestational_age_category?: string;
   birth_weight_category?: string;
   apgar_1_min?: number;
@@ -252,7 +253,7 @@ export default function SeptoctorApp() {
           await updateDiagnosis(diagId, {
             severity: severity,
             status: status,
-            mlRiskScore: mockRiskScore,
+            riskScore: mockRiskScore,
             riskConfidence: Math.floor(Math.random() * 20) + 80, // 80-100%
             treatmentPlan: mockRiskScore >= 70 
               ? "Immediate antibiotic therapy recommended. Close monitoring required."

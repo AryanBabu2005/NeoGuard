@@ -18,7 +18,7 @@ tqdm==4.66.4
 slicer==0.0.7
 
 # --- Drift ---
-evidently==0.4.9
+evidently
 plotly==5.18.0
 statsmodels==0.14.1
 nltk==3.8.1

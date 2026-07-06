@@ -11,10 +11,12 @@ import ClientWrapper from "./client-wrapper"
 import "./globals.css"
 
 export const metadata: Metadata = {
-  title: "Septoctor - AI Driven Sepsis Prediction",
-  description: "AI-powered neonatal sepsis prediction and risk scoring tool",
-  generator: "v0.app",
-}
+  title: "NeoGuard AI | Neonatal Sepsis Detection", // This changes the browser tab text
+  description: "Advanced AI-driven decision support system for neonatal sepsis risk assessment, developed by Aryan Babu.",
+  icons: {
+    icon: "/neoguard_logo.png", // This makes your new logo appear as the favicon
+  },
+};
 
 export default function RootLayout({
   children,
